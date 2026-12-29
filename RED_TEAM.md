@@ -1,0 +1,15 @@
+# Wigner transport proof review
+
+| Risk | Check |
+| --- | --- |
+| Midpoints can alias on a periodic lattice | The finite identities use an explicit inverse of doubling, proved for odd periods. A period-two witness exhibits the collision when that restriction is removed. |
+| The two marginals might use inconsistent normalizations | Fourier character orthogonality gives the lattice cardinality in the position sum. The momentum sum has no such factor and gives the literal squared site amplitude. |
+| The update might rely on hidden amplitudes | Fourier extraction in position recovers each beat from Wigner data, yielding a closed update for the readout. Inverting the other Fourier variable recovers the literal two-site kernel. |
+| A Schrödinger update could have been assumed | The paired first variation comes from the pinned C19 native centered update. The centered dispersion is retained at finite timestep, and its derivative gives the long-wave kinetic coefficient. |
+| Sign could be reversed by the Fourier convention | The exact native root uses a positive time exponent. The conventional streaming result uses the conjugate sign. The native tick power theorem makes the exponent at integer steps explicit. |
+| The limit could silently include nonlinear fields | The native theorem is for the free transverse first variation. The long-wave theorem takes limits of individual beat multipliers. It supplies no nonlinear or interacting-packet convergence result. |
+| Refined time and long wavelength could be conflated | The long-wave theorem holds at a fixed stable timestep. A separate theorem takes the kinetic coefficient to its small-timestep limit. The Ehrenfest check uses the same native spatial symbol. |
+
+The owner audit covers every compiled declaration and checks all transitive
+axioms against Lean's standard foundations. The verification script checks the
+module coverage against the source tree.
