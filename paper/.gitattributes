@@ -1,0 +1,2 @@
+# Preserve exact published manuscript bytes across checkout platforms.
+WignerTransport-v1.tex -text !eol

@@ -1,0 +1,80 @@
+{
+  "id": 25756895,
+  "doi": "10.5281/zenodo.25756895",
+  "title": "Wigner Transport and Interference from a Reciprocal Two-Field Lattice Action: Closed finite-grid evolution, exact marginals, interference negativity and a controlled slow-time limit in Lean 4",
+  "repo": "LeanWignerDerivation",
+  "files": {
+    "WignerTransport-v1.pdf": "e9f7ba6356cfe0d478273f7e5c478817",
+    "WignerTransport-v1.tex": "9deec95cb41df8cbb9e1f47b206141c4"
+  },
+  "url": "https://doi.org/10.5281/zenodo.25756895",
+  "state": "verified_public",
+  "conceptdoi": "10.5281/zenodo.25756894",
+  "license": "cc-by-nc-nd-4.0",
+  "version": "1.0",
+  "proof_commit": "e76216a8500f49b490377b2030d5fe6c4fb54452",
+  "sha256": {
+    "WignerTransport-v1.pdf": "0c80a4cd9e37dd1c2c51983170bdc72800501a0e72ba0ced1e9777bb038ae1af",
+    "WignerTransport-v1.tex": "ba281940350ce3c991d360549d7485400b495fd12331527bebb2cc2686224891"
+  },
+  "metadata": {
+    "title": "Wigner Transport and Interference from a Reciprocal Two-Field Lattice Action: Closed finite-grid evolution, exact marginals, interference negativity and a controlled slow-time limit in Lean 4",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "publication_date": "2026-12-29",
+    "description": "<p>This preprint documents Lean 4 formalizations of Wigner transport in the positive-frequency free transverse tangent of the reciprocal two-field cubic lattice action. On odd finite periodic grids the Wigner readout recovers the two-point site kernel and has exact position and momentum marginals. With same-amplitude paired layers, an exact closed native tick rule extracts spectral coherences from the current readout, multiplies them by the actual native beat phases and synthesizes the next readout. Under strict full-band stability h &gt; 0 and 425 h squared &lt; 4, the Wigner overlap equals the squared normalized spatial overlap of two packets and is conserved; conjugating the beat phase gives a two-sided inverse on synthesized readouts.</p><p>For fixed finite bands at fixed stable h, an explicit bound on bounded slow-time intervals at actual complete ticks separates rate error from tick rounding error. An alias-free channel is compared with the translated packet sampled in real coordinates, with coefficient 6/(19 sqrt(1-361 h squared/4)). For two distinct occupied modes with nonzero complex amplitudes u and v, at each tick the empty mean-momentum channel has zero spatial sum and some Wigner value at most -|u||v|/2; both marginals remain nonnegative. These results do not establish arbitrary nonlinear Wigner evolution, detector or Born probabilities, a physical measurement law or empirical validation of the lattice model. The accepted LeanPool port and exact source pins support independent checking. The manuscript is CC BY-NC-ND 4.0; source code licenses remain unchanged. AI-assisted drafting, formalization, verification and downstream port used ChatGPT/Codex; exact model versions were not recorded.</p>",
+    "creators": [
+      {
+        "name": "Partin, Greg D.",
+        "orcid": "0009-0004-0327-6528",
+        "affiliation": "Emergent Physics Lab"
+      }
+    ],
+    "access_right": "open",
+    "license": "cc-by-nc-nd-4.0",
+    "version": "1.0",
+    "language": "eng",
+    "keywords": [
+      "Lean 4",
+      "formal verification",
+      "Wigner distribution",
+      "phase space",
+      "discrete Fourier analysis",
+      "lattice dynamics",
+      "interference",
+      "quasiprobability"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/gpartin/LeanWignerDerivation/tree/e76216a8500f49b490377b2030d5fe6c4fb54452",
+        "relation": "isSupplementedBy",
+        "resource_type": "software"
+      },
+      {
+        "identifier": "https://github.com/LeanPool/lean-pool/pull/1750",
+        "relation": "references"
+      },
+      {
+        "identifier": "https://github.com/LeanPool/lean-pool/tree/cd998d25c19ed77188e022a62fb3b3efdfd31294/LeanPool/C19Wigner",
+        "relation": "isSupplementedBy",
+        "resource_type": "software"
+      },
+      {
+        "identifier": "10.1103/PhysRev.40.749",
+        "relation": "references"
+      },
+      {
+        "identifier": "10.1016/0003-4916(87)90176-X",
+        "relation": "references"
+      },
+      {
+        "identifier": "10.5281/zenodo.25694933",
+        "relation": "references"
+      },
+      {
+        "identifier": "10.5281/zenodo.25738000",
+        "relation": "references"
+      }
+    ]
+  }
+}
