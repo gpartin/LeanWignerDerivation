@@ -49,7 +49,8 @@ theorem kineticCoefficient_small_step :
     (𝓝[>] (0 : ℝ)) (𝓝 (6 / 19)) by simpa using hlim).congr'
   filter_upwards [hsmall, hpos] with h hh hp
   apply (kineticCoefficient_eq (h := h) ⟨hp, ?_⟩).symm
-  have hsq : h ^ 2 < (1 / 25 : ℝ)^2 := by nlinarith [mul_pos (sub_pos.2 hh) (show 0 < h + 1/25 by positivity)]
+  have hsq : h ^ 2 < (1 / 25 : ℝ)^2 := by
+    nlinarith [mul_pos (sub_pos.2 hh) (show 0 < h + 1/25 by positivity)]
   nlinarith
 
 /-- The beat of the two momentum endpoints has the free streaming symbol
@@ -86,7 +87,8 @@ theorem wigner_streaming_multiplier {h : ℝ} (hs : StableBand h) (k q : Lattice
       (-I * (time ε : ℂ) * ((((frequency h (nativeRate (fun i => ε * (k i + q i))) -
         frequency h (nativeRate (fun i => ε * (k i - q i)))) / ε ^ 2 : ℝ) : ℂ))))
       (𝓝[≠] (0 : ℝ))
-      (𝓝 (Complex.exp (-I * (τ : ℂ) * ((4 * kineticCoefficient h * momentumDot k q : ℝ) : ℂ)))) := by
+      (𝓝 (Complex.exp (-I * (τ : ℂ) *
+         ((4 * kineticCoefficient h * momentumDot k q : ℝ) : ℂ)))) := by
   have hc := continuous_ofReal.continuousAt.tendsto.comp htime
   have hb := continuous_ofReal.continuousAt.tendsto.comp (centered_beat_long_wave hs k q)
   exact Complex.continuous_exp.continuousAt.tendsto.comp ((tendsto_const_nhds.mul hc).mul hb)

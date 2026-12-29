@@ -1,6 +1,6 @@
 module
 
-public import LeanWignerDerivation.Overlap
+public import LeanWignerDerivation.Closure
 
 /-! # An all-tick quantitative negativity witness -/
 
@@ -26,7 +26,7 @@ theorem wigner_real_value (a : PacketMode L → ℂ) (j : Fin 2) (x k : Site L) 
 /-- An empty momentum channel has zero mean, but a nonzero recovered beat
 forces a negative site. Its magnitude is at least half the beat norm. -/
 theorem empty_channel_negativity (ho : Odd L) (a : PacketMode L → ℂ) (j : Fin 2)
-    (k q : Site L) (hk : a (k,j) = 0) (hb : coherence L a j k q ≠ 0) :
+    (k q : Site L) (hk : a (k, j) = 0) (hb : coherence L a j k q ≠ 0) :
     ∃ x, (wigner L a j x k).re ≤ -‖coherence L a j k q‖ / 2 ∧
       (wigner L a j x k).re < 0 := by
   let f (x : Site L) := (wigner L a j x k).re
@@ -75,9 +75,11 @@ theorem root_norm_one {h : ℝ} (hs : StableBand h) (k : Site L) :
 
 theorem modeAt_norm (h : ℝ) (hs : StableBand h) (a : PacketMode L → ℂ) (n : ℕ)
     (k : Site L) (j : Fin 2) :
-    ‖modeAt h (packetRates L) a n (k,j)‖ = ‖a (k,j)‖ := by
-  change ‖root L h k ^ n * a (k,j)‖ = _
-  rw [norm_mul, norm_pow, root_norm_one L hs, one_pow, one_mul]
+    ‖modeAt h (packetRates L) a n (k, j)‖ = ‖a (k, j)‖ := by
+  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  simpa only [Complex.normSq_eq_norm_sq] using
+    mode_weight_conserved h (packetRates L) a n (k, j)
+      ((by norm_num : (0 : ℝ) ≤ 361).trans (modalRate_lower L k)) (stable_packet_modes L hs (k, j))
 
 /-- Two distinct modes with arbitrary nonzero complex amplitudes. -/
 def twoMode (p r : Site L) (u v : ℂ) : PacketMode L → ℂ :=
@@ -88,7 +90,7 @@ theorem midpoint_endpoints (ho : Odd L) (p r : Site L) :
     let k := halve L ho (p+r)
     let q := halve L ho (p-r)
     k + q = p ∧ k - q = r :=
-  Prod.mk.inj (Equiv.apply_symm_apply (endpoints L ho) (p,r))
+  Prod.mk.inj (Equiv.apply_symm_apply (endpoints L ho) (p, r))
 
 /-- Every tick contains a negative site in the same empty mean-momentum
 channel. The witness has a uniform lower bound in magnitude, independent
@@ -116,7 +118,7 @@ theorem native_two_mode_negativity (ho : Odd L) {h : ℝ} (hs : StableBand h)
     intro hh
     rw [hh, add_comm p r] at hd
     exact hne (add_left_cancel hd).symm
-  have he : e (k,j) = 0 := by
+  have he : e (k, j) = 0 := by
     unfold e modeAt
     simp [twoMode, hk₁, hk₂]
   have hbeat : ‖coherence L e j k q‖ = ‖u‖ * ‖v‖ := by
@@ -129,7 +131,7 @@ theorem native_two_mode_negativity (ho : Odd L) {h : ℝ} (hs : StableBand h)
     exact mul_pos (norm_pos_iff.mpr hu) (norm_pos_iff.mpr hv)
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [wigner_momentum_marginal L ho]
-    change (Fintype.card (Site L) : ℂ) * (normSq (e (k,j)) : ℂ) = 0
+    change (Fintype.card (Site L) : ℂ) * (normSq (e (k, j)) : ℂ) = 0
     simp [he]
   · simpa only [hbeat] using empty_channel_negativity L ho e j k q he hb
   · intro x

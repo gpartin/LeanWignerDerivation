@@ -2,6 +2,7 @@ module
 
 public import LeanWignerDerivation.PacketLimit
 public import LeanWignerDerivation.Closure
+public import LeanWignerDerivation.TickStreaming
 public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! # Exact matching of a finite band and its native periodic packet -/
@@ -15,12 +16,16 @@ namespace C19Wigner
 
 noncomputable section
 
+/-- A signed integer momentum label before reduction modulo the grid period. -/
 abbrev IntegerMode := Fin 3 → ℤ
 
+/-- The angular spacing of the real-coordinate chart for period L. -/
 def gridSpacing (L : ℕ) : ℝ := 2 * Real.pi / L
 
+/-- The native periodic label of a signed integer momentum or position. -/
 def gridLabel (L : ℕ) (p : IntegerMode) : Site L := fun i => (p i : ZMod L)
 
+/-- The real lift of a signed integer mode, with no modular reduction. -/
 def realMode (p : IntegerMode) : LatticeMomentum := fun i => (p i : ℝ)
 
 theorem gridSpacing_pos (L : ℕ) [NeZero L] : 0 < gridSpacing L :=
@@ -63,26 +68,28 @@ theorem grid_modalRate (L : ℕ) [NeZero L] (p : IntegerMode) :
     ring
   rw [← he, hc]
 
+private theorem eq_of_gridLabel_eq_of_width {L : ℕ} {p r : IntegerMode}
+    (he : gridLabel L p = gridLabel L r) (hw : ∀ d, |p d - r d| < (L : ℤ)) : p = r := by
+  funext d
+  have hc := congrFun he d
+  change (p d : ZMod L) = (r d : ZMod L) at hc
+  have hd := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 hc
+  by_contra hn
+  have hne : r d ≠ p d := fun hh => hn hh.symm
+  have hle := Int.le_of_dvd (abs_pos.mpr (sub_ne_zero.mpr hne)) ((dvd_abs _ _).mpr hd)
+  exact (not_lt_of_ge hle) (by rw [abs_sub_comm]; exact hw d)
+
 /-- Every fixed finite signed band fits without aliasing once the grid
 period exceeds all componentwise separations in that band. -/
 theorem gridLabel_injective_of_width {ι : Type*} (p : ι → IntegerMode)
     (hp : Function.Injective p) (L : ℕ) (hw : ∀ i j d, |p i d - p j d| < (L : ℤ)) :
     Function.Injective (fun i => gridLabel L (p i)) := by
   intro i j h
-  apply hp
-  funext d
-  have he := congrFun h d
-  change (p i d : ZMod L) = (p j d : ZMod L) at he
-  have hd := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 he
-  by_contra hn
-  have hne : p j d ≠ p i d := fun hh => hn hh.symm
-  have hle := Int.le_of_dvd (abs_pos.mpr (sub_ne_zero.mpr hne)) ((dvd_abs _ _).mpr hd)
-  have hlt := hw i j d
-  rw [abs_sub_comm] at hlt
-  exact (not_lt_of_ge hle) hlt
+  exact hp (eq_of_gridLabel_eq_of_width h (hw i j))
 
 variable {ι : Type*} [Fintype ι]
 
+/-- Extend the finite list of amplitudes to the periodic grid by summing any coincident labels. -/
 def insertBand (L : ℕ) (e : ι → Site L) (a : ι → ℂ) (k : Site L) : ℂ :=
   ∑ i, if k = e i then a i else 0
 
@@ -94,6 +101,7 @@ theorem sum_insertBand (L : ℕ) [NeZero L] (e : ι → Site L)
   rw [Finset.sum_comm]
   simp
 
+/-- The spatial character of an endpoint pair in its doubled mean-momentum channel. -/
 def channel (L : ℕ) [NeZero L] (x k p r : Site L) : ℂ :=
   if p + r = k+k then torusChar L (p-r) x else 0
 
@@ -111,7 +119,7 @@ theorem wigner_endpoint_sum (L : ℕ) [NeZero L] (ho : Odd L)
   rw [← Fintype.sum_prod_type f]
   have hf := Fintype.sum_equiv (endpoints L ho) (fun v => f ((endpoints L ho) v)) f (fun _ => rfl)
   rw [← hf, Fintype.sum_prod_type]
-  unfold wigner coherence
+  unfold wigner synthBeat coherence
   symm
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
@@ -146,7 +154,7 @@ The bound applies independently to each component. -/
 def gridPacket (L : ℕ) (p : ι → IntegerMode) (a : ι → ℂ) : PacketMode L → ℂ :=
   fun m => insertBand L (fun i => gridLabel L (p i)) a m.1
 
-theorem modeAt_gridPacket (L : ℕ) [NeZero L] (p : ι → IntegerMode) (a : ι → ℂ)
+theorem modeAt_gridPacket (L : ℕ) (p : ι → IntegerMode) (a : ι → ℂ)
     (h : ℝ) (n : ℕ) (m : PacketMode L) :
     modeAt h (packetRates L) (gridPacket L p a) n m =
       insertBand L (fun i => gridLabel L (p i))
@@ -157,29 +165,14 @@ theorem modeAt_gridPacket (L : ℕ) [NeZero L] (p : ι → IntegerMode) (a : ι 
   intro i _
   split_ifs with hi <;> simp [hi]
 
-theorem native_endpoint_power (L : ℕ) [NeZero L] {h : ℝ} (hs : StableBand h)
-    (p r : Site L) (n : ℕ) :
-    root L h p ^ n * conj (root L h r ^ n) =
-      unitPhase ((n : ℝ) * h * (frequency h (modalRate L p) - frequency h (modalRate L r))) := by
-  rw [root_eq_exp L hs, root_eq_exp L hs, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul,
-    ← Complex.exp_conj, ← Complex.exp_add]
-  unfold unitPhase
-  have hh (x : ℝ) : h * frequency h x = tickAngle h x := by
-    unfold frequency
-    field_simp [hs.1.ne']
-  rw [mul_assoc, mul_sub, hh, hh]
-  simp only [map_mul, map_natCast, Complex.conj_ofReal, Complex.conj_I]
-  push_cast
-  congr 1
-  ring
-
 /-- Exact identification of the finite-band synthesis with the full native
 Wigner readout from the same committed layers. -/
 theorem native_grid_phasePacket (L : ℕ) [NeZero L] (ho : Odd L) {h : ℝ} (hs : StableBand h)
     (p : ι → IntegerMode) (a : ι → ℂ) (n : ℕ) (j : Fin 2) (x k : Site L) :
     wigner L (modeAt h (packetRates L) (gridPacket L p a) n) j x k =
       phasePacket a (fun i l => channel L x k (gridLabel L (p i)) (gridLabel L (p l)))
-        (fun i => scaledRate h (gridSpacing L) (realMode (p i))) (slowTick h (gridSpacing L) n) := by
+        (fun i => scaledRate h (gridSpacing L) (realMode (p i)))
+        (slowTick h (gridSpacing L) n) := by
   have hf : modeAt h (packetRates L) (gridPacket L p a) n =
       fun m => insertBand L (fun i => gridLabel L (p i))
         (fun i => root L h (gridLabel L (p i)) ^ n * a i) m.1 := by
@@ -198,7 +191,7 @@ theorem native_grid_phasePacket (L : ℕ) [NeZero L] (ho : Odd L) {h : ℝ} (hs 
   congr 2
   unfold scaledRate slowTick
   field_simp [(gridSpacing_pos L).ne']
-  ring
+  ring_nf
 
 /-- Whole finite-band comparison at every lattice site and Wigner channel,
 uniformly up to slow time T. The right side is independent of x, k, and τ. -/
@@ -303,24 +296,12 @@ theorem channel_eq_continuum (L : ℕ) [NeZero L] (ho : Odd L)
   classical
   unfold channel continuumChannel
   rw [double_halve]
-  have he : gridLabel L p + gridLabel L r = gridLabel L s ↔ p+r = s := by
-    constructor
-    · intro he
-      funext d
-      have h := congrFun he d
-      change (p d : ZMod L) + (r d : ZMod L) = (s d : ZMod L) at h
-      rw [← Int.cast_add] at h
-      have hd := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 h
-      change p d + r d = s d
-      by_contra hn
-      have hne : s d ≠ p d + r d := fun hh => hn hh.symm
-      have hle := Int.le_of_dvd (abs_pos.mpr (sub_ne_zero.mpr hne)) ((dvd_abs _ _).mpr hd)
-      exact (not_lt_of_ge hle) (by rw [abs_sub_comm]; exact hw d)
-    · intro he
-      rw [← he]
-      funext d
-      change _ = ((p d + r d : ℤ) : ZMod L)
-      simp [gridLabel]
+  have hadd : gridLabel L (p + r) = gridLabel L p + gridLabel L r := by
+    funext d
+    exact Int.cast_add (p d) (r d)
+  have he : gridLabel L p + gridLabel L r = gridLabel L s ↔ p + r = s := by
+    rw [← hadd]
+    exact ⟨fun h => eq_of_gridLabel_eq_of_width h hw, congrArg (gridLabel L)⟩
   simp only [he]
   split_ifs <;> try rfl
   rw [show gridLabel L p - gridLabel L r = gridLabel L (p-r) by

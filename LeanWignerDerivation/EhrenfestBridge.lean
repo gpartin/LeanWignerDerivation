@@ -1,7 +1,8 @@
-import LeanWignerDerivation.Streaming
+import LeanWignerDerivation.LongWave
 import LeanEhrenfestDerivation.Continuum
 
 /-! # Cross-check of the Wigner streaming velocity against the native Ehrenfest readout -/
+
 
 open LeanDirac Ehrenfest
 

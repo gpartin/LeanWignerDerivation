@@ -1,7 +1,6 @@
 module
 
 public import LeanWignerDerivation.Closure
-public import LeanWignerDerivation.TickStreaming
 
 /-! # Exact phase-space overlap and reversal on the native free branch -/
 
@@ -21,6 +20,7 @@ volume only, in the same convention as the Wigner momentum marginal. -/
 def phaseSpaceInner (A B : Site L → Site L → ℂ) : ℂ :=
   (∑ k, ∑ x, conj (A x k) * B x k) / Fintype.card (Site L)
 
+/-- The coefficient-space overlap of two packets in one transverse component. -/
 def modalInner (a b : PacketMode L → ℂ) (j : Fin 2) : ℂ :=
   ∑ k, conj (a (k,j)) * b (k,j)
 
@@ -73,11 +73,6 @@ theorem phaseSpaceInner_wigner_spatial (ho : Odd L) (a b : PacketMode L → ℂ)
       normSq ⟪synthesis L a j, synthesis L b j⟫ₙ_[ℂ] := by
   rw [phaseSpaceInner_wigner L ho, synthesis_parseval L]
   rfl
-
-/-- Advancement at any fixed multiplier, acting on the site readout alone. -/
-def phaseSpaceStep (weight : Site L → Site L → ℂ) (W : Site L → Site L → ℂ) :
-    Site L → Site L → ℂ :=
-  synthBeat L (fun k q => weight k q * recoverBeat L W k q)
 
 theorem phaseSpaceStep_synth (ho : Odd L) (m B : Site L → Site L → ℂ) :
     phaseSpaceStep L m (synthBeat L B) = synthBeat L (fun k q => m k q * B k q) := by

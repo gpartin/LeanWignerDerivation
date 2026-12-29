@@ -1,6 +1,6 @@
 module
 
-public import LeanWignerDerivation.Closure
+public import LeanWignerDerivation.Readout
 
 /-! # The even-period obstruction and a single-mode control -/
 
@@ -29,7 +29,7 @@ theorem even_period_endpoint_alias :
 
 /-- The zero-separation mode of the native Wigner coherence is the site-
 independent diagonal momentum power. -/
-theorem coherence_zero (L : ℕ) [NeZero L] (a : PacketMode L → ℂ) (j : Fin 2) (k : Site L) :
+theorem coherence_zero (L : ℕ) (a : PacketMode L → ℂ) (j : Fin 2) (k : Site L) :
     coherence L a j k 0 = (normSq (a (k,j)) : ℂ) := by
   simp [coherence, Complex.mul_conj]
 

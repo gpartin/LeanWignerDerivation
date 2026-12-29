@@ -1,6 +1,6 @@
 module
 
-public import LeanWignerDerivation.NativeTick
+public import LeanQuantumSpeedLimitDerivation.Band
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
@@ -62,7 +62,9 @@ theorem native_spatial_long_wave (p : LatticeMomentum) :
     apply (div_le_iff₀ (sq_pos_of_ne_zero he)).2
     calc
       _ ≤ 40 * (|ε| * R) ^ 4 := hbound
-      _ = (40 * R ^ 4 * ε ^ 2) * ε ^ 2 := by rw [mul_pow, (show Even (4 : ℕ) by decide).pow_abs]; ring
+      _ = (40 * R ^ 4 * ε ^ 2) * ε ^ 2 := by
+          rw [mul_pow, (show Even (4 : ℕ) by decide).pow_abs]
+          ring
   · have hcont : Continuous (fun ε : ℝ => 40 * R ^ 4 * ε ^ 2) := by fun_prop
     simpa using (hcont.continuousAt (x := (0 : ℝ))).tendsto.mono_left
       (nhdsWithin_le_nhds (s := {(0 : ℝ)}ᶜ))
@@ -109,7 +111,8 @@ theorem native_frequency_long_wave {h : ℝ} (hs : StableBand h) (p : LatticeMom
       have hc : ContinuousAt (fun ε : ℝ => ε ^ 2) 0 := by fun_prop
       simpa using hc.tendsto.mono_left (nhdsWithin_le_nhds (s := {(0 : ℝ)}ᶜ))
     have hprod := hK.mul hε
-    apply (show Tendsto (fun ε : ℝ => (K ε / ε ^ 2) * ε ^ 2) F (𝓝 0) by simpa [K, F] using hprod).congr'
+    apply (show Tendsto (fun ε : ℝ => (K ε / ε ^ 2) * ε ^ 2) F (𝓝 0) by
+      simpa [K, F] using hprod).congr'
     filter_upwards [show ∀ᶠ ε : ℝ in F, ε ≠ 0 from self_mem_nhdsWithin] with ε he
     exact div_mul_cancel₀ _ (pow_ne_zero _ he)
   have harg : Tendsto (fun ε => 361 + K ε) F (𝓝 361) := by
@@ -128,7 +131,8 @@ theorem native_frequency_long_wave {h : ℝ} (hs : StableBand h) (p : LatticeMom
       simp only [D, Function.update_of_ne hne]
       rw [show 361 + x - 361 = x by ring, div_mul_cancel₀ _ hx]
   apply (show Tendsto (fun ε : ℝ => D (361 + K ε) * (K ε / ε ^ 2)) F
-      (𝓝 ((12 * restSlope h) * momentumSq p)) by simpa [K, F, mul_assoc, mul_left_comm, mul_comm] using hprod).congr'
+      (𝓝 ((12 * restSlope h) * momentumSq p)) by
+    simpa [K, F, mul_assoc, mul_left_comm, mul_comm] using hprod).congr'
   exact Eventually.of_forall fun ε => by
     dsimp only
     rw [← mul_div_assoc, he]
