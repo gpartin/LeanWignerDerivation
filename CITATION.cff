@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use these Lean proofs or build on this research, please cite this repository using the metadata below and identify the exact release or commit used."
+title: "LeanWignerDerivation"
+type: software
+authors:
+  - family-names: Partin
+    given-names: Greg D.
+    orcid: https://orcid.org/0009-0004-0327-6528
+repository-code: https://github.com/gpartin/LeanWignerDerivation
+license: MIT
+keywords:
+  - Lean 4
+  - formal verification
+  - Wigner distribution
+preferred-citation:
+  type: report
+  title: "Wigner Transport and Interference from a Reciprocal Two-Field Lattice Action: Closed finite-grid evolution, exact marginals, interference negativity and a controlled slow-time limit in Lean 4"
+  authors:
+    - family-names: Partin
+      given-names: Greg D.
+      orcid: https://orcid.org/0009-0004-0327-6528
+  year: 2026
+  doi: 10.5281/zenodo.25756895
+  url: https://doi.org/10.5281/zenodo.25756895
+  version: "1.0"

@@ -1,0 +1,201 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,hyperref}
+\definecolor{labblue}{HTML}{214761}
+\definecolor{labteal}{HTML}{2D6F73}
+\hypersetup{colorlinks=true,linkcolor=labblue,citecolor=labteal,urlcolor=labteal,pdftitle={Wigner Transport and Interference from a Reciprocal Two-Field Lattice Action},pdfauthor={Greg D. Partin}}
+\setlength{\emergencystretch}{4em}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{\bfseries Wigner Transport and Interference from a Reciprocal Two-Field Lattice Action\\[0.35em]
+\large Closed finite-grid evolution, exact marginals, interference negativity and a controlled slow-time limit in Lean 4}
+\author{Greg D. Partin\\\small Emergent Physics Lab, Los Angeles, California, USA\\
+\small \href{https://orcid.org/0009-0004-0327-6528}{ORCID 0009-0004-0327-6528}}
+\date{December 29, 2026 \quad Version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+A discrete Wigner representation is constructed for the positive-frequency free transverse tangent of the reciprocal two-field cubic lattice action. On odd finite periodic grids the readout recovers the two-point spatial kernel, literal position intensity and momentum power. Its exact update at a centered native tick is closed: inverse Fourier extraction recovers the spectral coherences, multiplication by the native beat phases advances them, and synthesis reconstructs the readout. The native first variation, the Wigner marginals and the phase-space evolution apply to the same prepared packet. At strictly stable time steps, phase-space overlap equals the squared normalized spatial overlap of two packets, is preserved by evolution, and admits an explicit conjugate-phase inverse. A fixed finite band has a uniform bound on bounded slow-time intervals at actual native ticks, including rounding error; an alias-free channel converges to a sampled quadratic-dispersion shear with a step-dependent coefficient. An exact two-mode result gives a strictly negative Wigner value at every tick despite nonnegative marginals. The accepted LeanPool development formalizes these results under its stated model assumptions. They do not establish arbitrary nonlinear Wigner evolution, a measurement law or empirical applicability of the lattice model.
+\end{abstract}
+\noindent\textbf{Keywords:} Lean 4; formal verification; Wigner distribution; phase space; discrete Fourier analysis; lattice dynamics; interference; quasiprobability.
+
+\section{Scope and native starting point}
+Wigner's phase-space formulation \cite{wigner} and the finite-dimensional construction of Wootters \cite{wootters} provide established context for real distributions that need not be pointwise positive. The present contribution is not the discovery of Wigner negativity or of phase-space transport. It is an exact mathematical connection from a particular unchanged action through its native, discrete time evolution to a closed phase-space representation, with explicit finite-band long-wave and tick-rounding control.
+
+The fields $\Psi_i,\chi_i\in\C^3$ live on a cubic grid. For each site $i$, let $D$ be the 18 nonzero stencil offsets, with weights $w_v=2$ on the six face neighbors and $w_v=1$ on the twelve edge neighbors. Set
+\begin{align*}
+ (\mathcal L f)_i&=\sum_{v\in D} w_v(f_i-f_{i+v}),\quad
+ \rho_{\Psi,i}=\norm{\Psi_i}^2,\quad
+ \rho_{\chi,i}=\norm{\chi_i}^2,\\
+ W_i&=\chi_i\times\Psi_i,\qquad G_i=(\mathcal L W)_i,\quad H_i=(\mathcal L\chi)_i .
+\end{align*}
+With vacuum magnitude 19 and equal kinetic weights, the reciprocal accelerations from the native action \cite{core} are
+\begin{align*}
+ A_{\Psi,i}&=-(\rho_{\Psi,i}+\rho_{\chi,i})\Psi_i
+ -\frac{2}{19^2}G_i\times\overline{\chi_i},\\
+ A_{\chi,i}&=-\left[\rho_{\Psi,i}+\frac{3(\rho_{\chi,i}-361)^5}{19^8}\right]\chi_i
+ -\frac{2}{19^2}\overline{\Psi_i}\times G_i-2H_i .
+\end{align*}
+The centered update for either field $q$ is $q_{n+2}=2q_{n+1}-q_n+h^2 A(q_{n+1})$.
+On the uniform vacuum $\Psi=0$, $\chi=(19,0,0)$, the transverse first variation in two matter components obeys
+\begin{equation}
+ u_{n+2}=(2-h^2(361+2\mathcal L))u_{n+1}-u_n. \label{eq:recurrence}
+\end{equation}
+The regulator first variation is zero for this preparation. This is a first-variation theorem of the full coupled update, not an assertion that finite transverse perturbations remain linear. In the positive-frequency preparation both committed layers come from the same spectral amplitudes. The accepted speed-limit packet provider \cite{speed} establishes the native derivative; the present port combines it with the Wigner marginals in \code{native\_wigner\_packet}.
+
+Write $S=(\Z/L\Z)^3$, where $L$ is the side length; $M=L^3$ and $L$ is positive and odd. Define $e_k(x)=\exp(2\pi\ii k\cdot x/L)$, a well-defined torus character. For the physical wavevector $p\in\R^3$, set $c_d=\cos p_d$. The native squared rate is
+\[
+ K(p)=361+\lambda(p)=409-8(c_1+c_2+c_3+c_1c_2+c_1c_3+c_2c_3),
+\]
+where $0\leq\lambda\leq64$. Thus, for the strict full-band stable step
+\begin{equation}
+ h>0,\qquad 425h^2<4,\qquad
+ \theta_h(K)=\arccos(1-h^2K/2),\quad \omega_h(K)=\theta_h(K)/h, \label{eq:stable}
+\end{equation}
+the positive-time-exponent native root $R_h(k)=\exp(\ii\theta_h(K(2\pi k/L)))$ has unit modulus. A packet in component $j\in\{0,1\}$ is
+\[
+ a_n(k,j)=R_h(k)^n a(k,j),\qquad
+ u_{n,j}(x)=\sum_{k\in S}e_k(x)a_n(k,j).
+\]
+The sign of the exponent here is the convention in the accepted native code. Two arbitrary committed layers need not have this modal form.
+
+\section{Wigner readout and exact tick closure}
+For fixed $j$, define the two-mode coherence and Wigner readout
+\begin{equation}
+ B_n(k,q)=a_n(k+q,j)\overline{a_n(k-q,j)},\qquad
+ \mathcal W_n(x,k)=\sum_{q\in S}e_{2q}(x)B_n(k,q).
+ \label{eq:readout}
+\end{equation}
+This is the normalization of \code{wigner} in the accepted proof. Because $L$ is odd, doubling is invertible on $S$ and the map $(k,q)\mapsto(k+q,k-q)$ is a bijection. Pairing $q$ and $-q$ makes the readout real. Character orthogonality and the endpoint bijection give the literal two-point kernel
+\[
+ \sum_{k\in S}e_{2k}(y)\mathcal W_n(x,k)
+ =u_{n,j}(x+y)\overline{u_{n,j}(x-y)}.
+\]
+Putting $y=0$ and separately averaging over position proves
+\begin{equation}
+ \sum_k\mathcal W_n(x,k)=|u_{n,j}(x)|^2,\qquad
+ \sum_x\mathcal W_n(x,k)=M|a_n(k,j)|^2.
+ \label{eq:marginals}
+\end{equation}
+Under Eq.~\eqref{eq:stable} $|a_n(k,j)|=|a(k,j)|$. These are nonnegative intensity and power marginals; they are not a detector-frequency or Born-rule theorem.
+
+The exact native beat multiplier is
+\[
+ b_h(k,q)=R_h(k+q)\overline{R_h(k-q)}.
+\]
+At stable steps this equals the exponential of $\ii$ times the endpoint phase difference. The coherence advances by $B_{n+1}=b_h B_n$. Since odd $L$ excludes doubling aliases, inversion of Eq.~\eqref{eq:readout} gives
+\[
+ \widehat{\mathcal W}_n(k,q)=\frac1M\sum_x\overline{e_{2q}(x)}\mathcal W_n(x,k)=B_n(k,q).
+\]
+Hence the closed update is
+\begin{equation}
+ \mathcal W_{n+1}(x,k)=\sum_q e_{2q}(x)b_h(k,q)\widehat{\mathcal W}_n(k,q).
+ \label{eq:closure}
+\end{equation}
+The theorem \code{wigner\_closed\_native\_tick} itself is an algebraic equality for all $h$ in the modal representation, without a stability hypothesis. The identification with the stable native first variation and the unit-phase properties use Eq.~\eqref{eq:stable}. The closure does not reconstruct arbitrary previous-layer data.
+
+\section{Overlap, reversibility and interference}
+Define the phase-space inner product $\langle A,B\rangle_{PS}=M^{-1}\sum_{k,x}\overline{A(x,k)}B(x,k)$ and the normalized spatial inner product $\langle u,v\rangle_S=M^{-1}\sum_x\overline{u(x)}v(x)$. For two packet amplitudes $a,b$ in the same component, Parseval and the endpoint bijection yield
+\begin{equation}
+ \langle\mathcal W[a],\mathcal W[b]\rangle_{PS}
+ =\left|\sum_k\overline{a(k,j)}b(k,j)\right|^2
+ =|\langle u[a],u[b]\rangle_S|^2.
+ \label{eq:overlap}
+\end{equation}
+Multiplying both packets by the same unit roots preserves this squared overlap at every tick. Moreover, on synthesized readouts the closed step in Eq.~\eqref{eq:closure} is two-sided invertible by replacing $b_h$ with $\overline{b_h}$. This follows from exact extraction and $|b_h|=1$, not a continuum approximation.
+
+For any distinct $p,r\in S$ and nonzero complex coefficients $u,v$, choose a packet supported at those two modes, with these coefficients in either transverse component. Let $k=(p+r)/2$ in the odd finite torus. Then $k\ne p,r$ and the momentum marginal at this channel vanishes. Nevertheless at every tick $n$ there exists a position $x$ such that
+\begin{equation}
+ \sum_x\mathcal W_n(x,k)=0,\qquad
+ \mathcal W_n(x,k)\leq-\frac{|u||v|}{2}<0. \label{eq:negative}
+\end{equation}
+The code proves the quantitative witness by exploiting the nontrivial character associated with $p-r$; the interference in this channel consists of the two conjugate cross terms. Both marginals in Eq.~\eqref{eq:marginals} remain nonnegative. The existence of negativity does not identify an experiment, particle probability or nonclassicality criterion for arbitrary states.
+
+\section{Long-wave streaming at actual ticks}
+A continuum comparison uses fixed integer mode labels $p_i\in\Z^3$ and amplitudes $a_i\in\C$ indexed by a finite set. The spatial sampling step is $\varepsilon=2\pi/L$. It is independent of $h$, which remains fixed and strictly stable; $\lambda(\varepsilon p)/\varepsilon^2\to12|p|^2$ follows from the stencil remainder theorem. Differentiating the actual centered frequency at the rest value $K=361$ gives the effective coefficient
+\begin{equation}
+ \alpha_h=\frac{6}{19\sqrt{1-361h^2/4}},\qquad
+ \lim_{h\downarrow0}\alpha_h=6/19 .
+ \label{eq:alpha}
+\end{equation}
+For scaled rest-subtracted rates $\nu_i(\varepsilon)=[\omega_h(K(\varepsilon p_i))-\omega_h(361)]/\varepsilon^2$ and limiting rates $\ell_i=\alpha_h|p_i|^2$, one has $\nu_i\to\ell_i$ for each fixed mode. The observed time $\tau$ selects the actual complete native tick
+\[
+ n=\left\lfloor\frac{\tau}{h\varepsilon^2}\right\rfloor,\qquad
+ s_n=nh\varepsilon^2,\quad 0\leq\tau-s_n<h\varepsilon^2.
+\]
+The grid insertion sums amplitudes whose labels coincide modulo $L$; it does not assume away collisions in the general finite-channel comparison.
+
+For each finite torus site $x,k$, the endpoint channel coefficient $C_{i l}$ equals $e_{p_i-p_l}(x)$ if $p_i+p_l=2k$ modulo $L$, and zero otherwise. Hence $|C_{il}|\leq1$. The exact phase packet is
+\[
+ F(C,\nu,s)=\sum_{i,l} C_{il}a_i\overline{a_l}
+ \exp\!\left(\ii s(\nu_i-\nu_l)\right).
+\]
+At $s_n$, this equals the native Wigner readout. For $0\leq\tau\leq T$ set
+\begin{align*}
+ E&=\sum_{i,l}|a_i||a_l|\bigl(|\nu_i-\ell_i|+|\nu_l-\ell_l|\bigr),\\
+ D&=\sum_{i,l}|a_i||a_l||\ell_i-\ell_l|.
+\end{align*}
+Using $|e^{\ii z}-e^{\ii w}|\leq|z-w|$, the formal bound is
+\begin{equation}
+ |F(C,\nu,s_n)-F(C,\ell,\tau)|\leq TE+h\varepsilon^2D. \label{eq:error}
+\end{equation}
+This controls dispersion error and rounding error separately; its right-hand side tends to zero for fixed $h$, fixed finite band and fixed bounded time interval. In particular, for any positive tolerance and sufficiently large odd $L$, it is uniform in both grid variables, transverse component and $\tau\in[0,T]$.
+
+To identify a genuine sampled shear, fix an integer sum label $s$ and integer position label $x$, let $y=\varepsilon x$, and impose the explicit componentwise alias-exclusion condition
+\[
+ |p_i^{(d)}+p_l^{(d)}-s^{(d)}|<L\quad\text{for every }i,l,d.
+\]
+Then the torus condition is equivalent to the ordinary integer equality $p_i+p_l=s$. At the channel $k=s/2$ modulo $L$, the limiting value is
+\begin{equation}
+ \sum_{i,l:\,p_i+p_l=s}
+ a_i\overline{a_l}\exp\left(\ii(p_i-p_l)\cdot(y+\tau\alpha_h s)\right).
+ \label{eq:shear}
+\end{equation}
+The shift follows from $|p_i|^2-|p_l|^2=(p_i-p_l)\cdot s$. With real mean momentum $s/2$, the translated argument is $y+2\tau\alpha_h(s/2)$, in the code's positive-time-exponent convention. The same explicit error bound Eq.~\eqref{eq:error} applies. This is finite-band sampled convergence; it is not a uniform assertion over arbitrary spectra, general continuum states or unbounded times. It also is not a joint limit in $h$ and $\varepsilon$.
+
+\section{Formal verification and reproducibility}
+The independently hosted LeanPool project contains the following declared main results, each corresponding to the exact scope above. All are in namespace \code{C19Wigner}.
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.50\linewidth}p{0.44\linewidth}@{}}
+\toprule
+Declaration & Mathematical content\\\midrule
+\code{wigner\_closed\_native\_tick} & Closed beat update, Eq.~\eqref{eq:closure}\\
+\code{native\_wigner\_packet\_converges} & Uniform finite-band limit at actual ticks\\
+\code{native\_wigner\_sampled\_shear} & Explicit alias-free sampled shear bound\\
+\code{phaseSpaceInner\_wigner\_spatial} & Squared normalized spatial overlap\\
+\code{phaseSpace\_reversal} & Two-sided synthesized-readout inverse\\
+\code{native\_wigner\_overlap\_conserved} & Stable native overlap conservation\\
+\code{native\_two\_mode\_negativity} & Strict negative witness, positive marginals\\
+\bottomrule
+\end{tabular}
+\end{center}
+The accepted port is \href{https://github.com/LeanPool/lean-pool/pull/1750}{LeanPool PR \#1750}, at the immutable merge:\par
+\href{https://github.com/LeanPool/lean-pool/tree/cd998d25c19ed77188e022a62fb3b3efdfd31294/LeanPool/C19Wigner}{cd998d25c19ed77188e022a62fb3b3efdfd31294}.
+The \href{https://github.com/LeanPool/lean-pool/blob/cd998d25c19ed77188e022a62fb3b3efdfd31294/LeanPool/projects/periodic-wigner-transport.yaml}{verified project card} records the original owner import pin as:\par
+\href{https://github.com/gpartin/LeanWignerDerivation/tree/85913c3715a2ef8f3e4dcc72bae81f32d5b13ca2}{85913c3715a2ef8f3e4dcc72bae81f32d5b13ca2}; the reviewed port revised the scope wording and proof organization.
+The owner implementation synchronized with the reviewed result is:\par
+\href{https://github.com/gpartin/LeanWignerDerivation/tree/e76216a8500f49b490377b2030d5fe6c4fb54452}{e76216a8500f49b490377b2030d5fe6c4fb54452}.
+The published proof scope here refers to the immutable accepted LeanPool merge, not to an unverified owner branch. All seven main results have explicit Lean statements in \code{Submission.lean}; supporting modules prove readout, native tick, closure, overlap, long-wave, packet-grid and negativity results. The challenge template deliberately contains exercise holes; it is distinct from the proved submission. The formalization manifest records zero sorry in the proved development. No new simulation is claimed.
+
+\textbf{Limitations and disclosure.}
+The results are restricted to the specified linearized free transverse sector and same-amplitude positive-frequency preparation. They do not prove general nonlinear dynamics, Wigner evolution under arbitrary external potentials, a physical phase-space measurement law, detector probabilities, or that the two-field lattice accurately describes nature. The formal verification is not independent experimental validation or journal peer review. The owner proof retains its MIT license; LeanPool port files specify Apache 2.0. This manuscript is CC BY-NC-ND 4.0. Greg D. Partin directed the research; AI-assisted drafting, formalization, verification and downstream port used ChatGPT/Codex; exact model versions were not recorded.
+
+\begin{thebibliography}{9}
+\bibitem{wigner} E. Wigner, On the Quantum Correction For Thermodynamic Equilibrium, \emph{Phys. Rev.} 40 (1932), 749--759. \href{https://doi.org/10.1103/PhysRev.40.749}{doi:10.1103/PhysRev.40.749}.
+\bibitem{wootters} W. K. Wootters, A Wigner-function formulation of finite-state quantum mechanics, \emph{Ann. Phys.} 176 (1987), 1--21. \href{https://doi.org/10.1016/0003-4916(87)90176-X}{doi:10.1016/0003-4916(87)90176-X}.
+\bibitem{core} G. D. Partin, \emph{C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice}, v1.1 (2026). \href{https://doi.org/10.5281/zenodo.25694933}{doi:10.5281/zenodo.25694933}.
+\bibitem{speed} G. D. Partin, \emph{The Sharp Four-Tick Mandelstam-Tamm Limit on a Periodic C19 Lattice}, v1.0 (2026). \href{https://doi.org/10.5281/zenodo.25738000}{doi:10.5281/zenodo.25738000}. Accepted LeanPool \href{https://github.com/LeanPool/lean-pool/pull/1736}{PR \#1736}.
+\end{thebibliography}
+\end{document}
+
+
+
+
+

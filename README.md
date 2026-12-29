@@ -68,3 +68,7 @@ owned modules and the seven exact accepted submission statements. See
 [STAGES.md](STAGES.md) and [RED_TEAM.md](RED_TEAM.md).
 
 [Support independent mathematical research](https://emergentphysicslab.com/sponsor)
+
+## Research preprint
+
+[Wigner Transport and Interference from a Reciprocal Two-Field Lattice Action: Closed finite-grid evolution, exact marginals, interference negativity and a controlled slow-time limit in Lean 4](https://doi.org/10.5281/zenodo.25756895) (v1.0, [concept DOI](https://doi.org/10.5281/zenodo.25756894)); [paper archive](paper/README.md) includes the exact PDF, LaTeX source and checksums.
