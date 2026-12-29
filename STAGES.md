@@ -32,3 +32,27 @@ or additional action terms enter the proof.
   That provider uses an infinite-lattice momentum chart. The bridge compares
   the common dispersion and velocity slope without importing its position
   theorem as a finite-period result.
+
+## Finite-band and interference strengthening
+
+The baseline is the published owner commit
+5becc55034a356b094f99387268048a51bd42f89. Proof discovery reviewed 43 local
+checkouts. Its public snapshot was unavailable. The two unregistered local
+checkouts were included in the discovery process as local entries, without a
+registry change.
+
+1. Reuse `native_frequency_long_wave`, the stable native periodic modes and
+   the C19 Fourier-character identities. Establish the bound for a whole
+   fixed finite band, including floor-to-tick error. Check signed integer
+   modes, squared-scale time, and the range in which midpoint sums are
+   unaliased. Compare with the sampled real-coordinate streaming packet.
+2. Reuse `character_sum`, `recoverBeat_wigner`, and the midpoint
+   equivalence to prove the normalized overlap identity. The unit-modulus
+   native multipliers should give preservation and inverse evolution.
+3. Reuse the zero-momentum-marginal test and beat extraction to certify a
+   strictly negative site in the empty midpoint channel of a two-mode packet
+   at every native tick. Realness, persistence of the off-diagonal beat,
+   and nonnegative position and momentum marginals are separate checks.
+
+All three targets concern the same unchanged, free V3.7 transverse branch.
+The convergence target is a fixed finite band and bounded slow-time window.

@@ -24,13 +24,27 @@ The full inverse momentum transform gives the two-site matter kernel.
 | Long-wave Wigner streaming multiplier | `C19Wigner.wigner_streaming_multiplier` |
 | Small-timestep limit of the kinetic coefficient | `C19Wigner.kineticCoefficient_small_step` |
 | Cross-check with the native Ehrenfest velocity | `C19Wigner.ehrenfest_wigner_velocity_bound` |
+| Uniform convergence on actual ticks for a fixed finite band | `C19Wigner.native_wigner_packet_converges` |
+| Comparison with the sampled real-coordinate shear | `C19Wigner.native_wigner_sampled_shear` |
+| Normalized Wigner overlap equals squared site overlap | `C19Wigner.phaseSpaceInner_wigner_spatial` |
+| Reversal and overlap preservation | `C19Wigner.phaseSpace_reversal`, `C19Wigner.native_wigner_overlap_conserved` |
+| A strictly negative Wigner value at every tick | `C19Wigner.native_two_mode_negativity` |
 
 At a fixed stable step `h`, the long-wave kinetic coefficient is
 $D_h=6/(19\sqrt{1-361h^2/4})$. In the conventional negative-exponent time
 phase the limiting streaming velocity is $2D_h k$, which approaches
-$(12/19)k$ as $h$ tends to zero. These are results for individual
-streaming multipliers. The exact finite-lattice identities apply to the
-whole free packet, while the continuum claim concerns its symbol.
+$(12/19)k$ as $h$ tends to zero. The finite-band convergence proof compares
+the whole native Wigner readout with the translated continuum packet
+sampled at grid points. The bound is uniform in sites, channels, and
+bounded nonnegative slow times. It accounts for floor-to-tick rounding
+and retains the fixed-step coefficient. The real-coordinate comparison
+uses an alias-free window for the doubled mean labels.
+
+The overlap and inverse apply at finite lattice spacing. A two-mode
+packet also has a negative site in its empty mean-momentum channel on
+every tick. Its magnitude is at least half the product of the two mode
+magnitudes, with both marginals still nonnegative. The negative site
+can change as the packet evolves.
 
 The continuum comparison uses the standard free-particle Wigner equation.
 [Daniel F. Styer, Phase Space Formulation](https://online.kitp.ucsb.edu/download/utheory03/styer/pdf/Styer.pdf#page=5).

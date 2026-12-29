@@ -29,7 +29,8 @@ theorem kineticCoefficient_eq {h : ℝ} (hs : StableBand h) :
   have hh : 0 ≤ 19 * h := mul_nonneg (by norm_num) hs.1.le
   unfold kineticCoefficient restSlope
   rw [hid, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hh]
-  field_simp [hs.1.ne', (Real.sqrt_pos.2 hy).ne'] <;> norm_num
+  field_simp [hs.1.ne', (Real.sqrt_pos.2 hy).ne']
+  norm_num
 
 /-- As the native time step is refined, the Wigner streaming coefficient
 recovers the independently derived free Schrödinger coefficient 6/19. -/

@@ -18,6 +18,7 @@ run_cmd do
   logInfo "C19_WIGNER_AUDIT_PASS"
 
 #check C19SpeedLimit.packet_native_step
+#check C19SpeedLimit.synthesis_parseval
 #check LeanDirac.c19_spatial_remainder_bound
 #check Ehrenfest.velocity_error
 #print axioms C19Wigner.native_wigner_packet
@@ -30,3 +31,10 @@ run_cmd do
 #print axioms C19Wigner.kineticCoefficient_small_step
 #print axioms C19Wigner.ehrenfest_wigner_velocity_bound
 #print axioms C19Wigner.native_beat_power
+#print axioms C19Wigner.native_wigner_packet_converges
+#print axioms C19Wigner.native_wigner_sampled_shear
+#print axioms C19Wigner.phaseSpaceInner_wigner_spatial
+#print axioms C19Wigner.phaseSpace_reversal
+#print axioms C19Wigner.native_wigner_overlap_conserved
+#print axioms C19Wigner.native_two_mode_negativity
+#print axioms C19Wigner.period_three_negativity

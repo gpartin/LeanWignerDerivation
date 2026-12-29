@@ -33,6 +33,7 @@ theorem mode_next (h : ℝ) (a : PacketMode L → ℂ) (n : ℕ) (k : Site L) (j
   rw [pow_succ']
   ring
 
+omit [NeZero L] in
 /-- In mean-momentum Fourier coordinates, every Wigner beat evolves independently. -/
 theorem beat_native_tick (h : ℝ) (a : PacketMode L → ℂ) (n : ℕ) (j : Fin 2) (k q : Site L) :
     beatAt L h a (n + 1) j k q = beat L h k q * beatAt L h a n j k q := by

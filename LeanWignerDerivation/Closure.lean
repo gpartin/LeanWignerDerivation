@@ -18,21 +18,25 @@ variable (L : ℕ) [NeZero L]
 def recoverBeat (W : Site L → Site L → ℂ) (k q : Site L) : ℂ :=
   (∑ x, conj (torusChar L (q + q) x) * W x k) / Fintype.card (Site L)
 
+/-- Synthesize the site readout of a general array of spectral coherences. -/
+def synthBeat (B : Site L → Site L → ℂ) (x k : Site L) : ℂ :=
+  ∑ q, torusChar L (q + q) x * B k q
+
 omit [NeZero L] in
 theorem doubling_injective (ho : Odd L) : Function.Injective (fun q : Site L => q + q) :=
   Function.LeftInverse.injective (halve_double L ho)
 
 /-- Fourier extraction truly recovers every native coherence. This excludes
 aliasing between relative labels when the side length is odd. -/
-theorem recoverBeat_wigner (ho : Odd L) (a : PacketMode L → ℂ) (j : Fin 2) (k q : Site L) :
-    recoverBeat L (wigner L a j) k q = coherence L a j k q := by
+theorem recoverBeat_synthBeat (ho : Odd L) (B : Site L → Site L → ℂ) (k q : Site L) :
+    recoverBeat L (synthBeat L B) k q = B k q := by
   classical
-  unfold recoverBeat wigner
+  unfold recoverBeat synthBeat
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   have he (r x : Site L) :
-      conj (torusChar L (q + q) x) * (torusChar L (r + r) x * coherence L a j k r) =
-        torusChar L ((r + r) - (q + q)) x * coherence L a j k r := by
+      conj (torusChar L (q + q) x) * (torusChar L (r + r) x * B k r) =
+        torusChar L ((r + r) - (q + q)) x * B k r := by
     rw [character_sub_label]
     ring
   simp_rw [he, ← Finset.sum_mul, character_sum, sub_eq_zero,
@@ -41,6 +45,10 @@ theorem recoverBeat_wigner (ho : Odd L) (a : PacketMode L → ℂ) (j : Fin 2) (
   simp only [Fintype.sum_ite_eq']
   rw [mul_comm]
   exact mul_div_cancel_right₀ _ hN
+
+theorem recoverBeat_wigner (ho : Odd L) (a : PacketMode L → ℂ) (j : Fin 2) (k q : Site L) :
+    recoverBeat L (wigner L a j) k q = coherence L a j k q :=
+  recoverBeat_synthBeat L ho (coherence L a j) k q
 
 /-- The exact one-tick rule acts on Wigner data alone: invert in position,
 multiply each beat by its native phase, and reconstruct. -/
