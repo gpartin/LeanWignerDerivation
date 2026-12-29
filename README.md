@@ -1,8 +1,12 @@
 # Wigner transport from the C19 centered update
 
 This project derives a discrete Wigner equation for the free transverse
-matter sector of the unchanged V3.7 C19 action. It uses odd-sided periodic
-cubic lattices and the stable Fourier branch of the native two-layer update.
+matter sector of the unchanged V3.7 C19 action. The native interpretation
+uses **positive-frequency packets** on odd-sided periodic cubic lattices, a
+strictly stable native timestep (`0 < h` and `425 * h^2 < 4`), and two
+consecutive input layers prepared from the same mode amplitudes. The exact
+Wigner update acts on the readout of this prepared branch; no arbitrary
+interacting or nonlinear packet evolution is asserted.
 
 For mean momentum `k` and half-separation `q`, the Wigner beat is the
 amplitude of mode `k+q` times the conjugate amplitude of mode `k−q`.
@@ -42,7 +46,7 @@ uses an alias-free window for the doubled mean labels.
 
 The overlap and inverse apply at finite lattice spacing. A two-mode
 packet also has a negative site in its empty mean-momentum channel on
-every tick. Its magnitude is at least half the product of the two mode
+every tick at a stable timestep. Its magnitude is at least half the product of the two mode
 magnitudes, with both marginals still nonnegative. The negative site
 can change as the packet evolves.
 
@@ -54,7 +58,13 @@ reference. The two transverse Ψ components follow the centered evolution,
 and χ has zero first variation on that prepared branch. Wigner data are
 derived from Ψ. The proofs use no simulations.
 
+The original owner source was accepted in [LeanPool PR #1750](https://github.com/LeanPool/lean-pool/pull/1750).
+This repository incorporates the exact accepted review refactors and claim
+qualifications, with standalone owner import paths. See
+[LEANPOOL_PARITY.md](LEANPOOL_PARITY.md) for the source receipt.
+
 Run `python -X utf8 verify.py` with Lean 4.36.0 to build and audit the
-owned modules. See [STAGES.md](STAGES.md) and [RED_TEAM.md](RED_TEAM.md).
+owned modules and the seven exact accepted submission statements. See
+[STAGES.md](STAGES.md) and [RED_TEAM.md](RED_TEAM.md).
 
 [Support independent mathematical research](https://emergentphysicslab.com/sponsor)

@@ -1,6 +1,6 @@
 module
 
-public import LeanWignerDerivation.TickStreaming
+public import LeanWignerDerivation.Streaming
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
@@ -54,6 +54,7 @@ theorem slowTick_floor_error {h ε τ : ℝ} (hh : 0 < h) (he : ε ≠ 0) (ht : 
 def scaledRate (h ε : ℝ) (p : LatticeMomentum) : ℝ :=
   (frequency h (nativeRate (fun i => ε * p i)) - frequency h 361) / ε ^ 2
 
+/-- The quadratic long-wave phase rate for the fixed native timestep. -/
 def limitRate (h : ℝ) (p : LatticeMomentum) : ℝ := kineticCoefficient h * momentumSq p
 
 theorem scaledRate_tendsto {h : ℝ} (hs : StableBand h) (p : LatticeMomentum) :
@@ -69,9 +70,11 @@ def phasePacket (a : ι → ℂ) (readout : ι → ι → ℂ)
     (rate : ι → ℝ) (t : ℝ) : ℂ :=
   ∑ i, ∑ j, (readout i j * (a i * star (a j))) * unitPhase (t * (rate i - rate j))
 
+/-- The coefficient-weighted sum of the discrepancies between native and limiting phase rates. -/
 def bandError (a : ι → ℂ) (rate limit : ι → ℝ) : ℝ :=
   ∑ i, ∑ j, (‖a i‖ * ‖a j‖) * (|rate i - limit i| + |rate j - limit j|)
 
+/-- The weighted sum of limiting beat frequencies for bounding tick rounding error. -/
 def bandTimeWeight (a : ι → ℂ) (limit : ι → ℝ) : ℝ :=
   ∑ i, ∑ j, (‖a i‖ * ‖a j‖) * |limit i - limit j|
 
