@@ -7,14 +7,14 @@ name = "LeanWignerDerivation"
 [[require]]
 name = "C19Core"
 git = "https://github.com/gpartin/C19Core.git"
-rev = "c4cc12f3c6b4e99cc7c6a2ce7bc9d0134d7729b7"
+rev = "6e13055f085dd4d867eaabdab9ec70e44fb68b7c"
 
 [[require]]
 name = "LeanQuantumSpeedLimitDerivation"
 git = "https://github.com/gpartin/LeanQuantumSpeedLimitDerivation.git"
-rev = "b1d48f215dc5f649bb2c41dc993bbb6c33948c09"
+rev = "20e7f252b7885aa31f8d6c15107fa9b1c9f38d4d"
 
 [[require]]
 name = "LeanEhrenfestDerivation"
 git = "https://github.com/gpartin/LeanEhrenfestDerivation.git"
-rev = "049346ea26f5c6586df445a10e1ab30d898239d9"
+rev = "af6f1f7acd7b819fd5598d2b7e7295d596ca9f43"
