@@ -17,4 +17,4 @@ rev = "7135d81a17b7de38b225460d8df198ad1e6d0669"
 [[require]]
 name = "LeanEhrenfestDerivation"
 git = "https://github.com/gpartin/LeanEhrenfestDerivation.git"
-rev = "f4791b6d95a40c059cd9c5bb04fa407411b8b44f"
+rev = "2eb46302bfcd9a310312a8da2253eae2bb25d1e1"
